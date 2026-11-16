@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ศูนย์จัดการความรู้ (KM Portal)</title>
+    <!-- นำเข้า Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- นำเข้า Google Fonts: Prompt (หัวข้อ) และ Sarabun (เนื้อหา) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- นำเข้า Lucide Icons สำหรับไอคอนที่สวยงามและทันสมัย -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* สไตล์เพิ่มเติมสำหรับ Scrollbar และแอนิเมชัน */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-primary-100 selection:text-primary-800">
+
+    <!-- 1. Header / Navbar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <!-- โลโก้และชื่อระบบ -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center text-white shadow-md shadow-primary-500/20">
+                        <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">ศูนย์จัดการความรู้</h1>
+                        <p class="text-xs text-primary-600 font-heading font-medium tracking-wide">KNOWLEDGE MANAGEMENT PORTAL</p>
+                    </div>
+                </div>
+
+                <!-- ปุ่มเพิ่มองค์ความรู้ -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openAddModal()" class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white font-heading font-medium text-sm sm:text-base px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-xl shadow-sm hover:shadow transition-all duration-200 cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span>เพิ่มองค์ความรู้</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Hero Section & Real-time Search -->
+    <section class="bg-gradient-to-b from-primary-900 via-primary-800 to-slate-900 text-white py-12 sm:py-16 px-4 relative overflow-hidden">
+        <!-- ลวดลายตกแต่งพื้นหลัง -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+            </svg>
+        </div>
+
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <span class="inline-block py-1 px-3 rounded-full bg-primary-700/60 border border-primary-500/30 text-primary-100 text-xs sm:text-sm font-heading mb-4">
+                ✨ แหล่งรวบรวมองค์ความรู้ นวัตกรรม และแนวปฏิบัติที่ดีขององค์กร
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-bold mb-4 leading-snug">
+                ค้นหาและแบ่งปันความรู้ เพื่อการเติบโตอย่างยั่งยืน
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-8 font-light">
+                เข้าถึงคู่มือการปฏิบัติงาน มาตรฐานขั้นตอนการทำงาน (SOP) บทเรียนจากประสบการณ์ และคลังคำถามที่พบบ่อยได้ทุกที่ทุกเวลา
+            </p>
+
+            <!-- ช่องค้นหา (Search Bar) -->
+            <div class="max-w-2xl mx-auto relative">
+                <div class="relative flex items-center">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        oninput="handleSearch(this.value)"
+                        placeholder="ค้นหาชื่อบทความ, คู่มือปฏิบัติงาน, คำสำคัญ หรือชื่อผู้เขียน..." 
+                        class="w-full pl-12 pr-12 py-3.5 sm:py-4 rounded-2xl bg-white text-slate-800 placeholder-slate-400 shadow-xl focus:outline-none focus:ring-4 focus:ring-primary-500/30 text-sm sm:text-base transition-all"
+                    >
+                    <button 
+                        id="clearSearchBtn" 
+                        onclick="clearSearch()" 
+                        class="hidden absolute right-4 text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100 transition-colors"
+                        title="ล้างคำค้นหา"
+                    >
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- สถิติสรุปย่อ -->
+            <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto mt-8 pt-6 border-t border-white/10 text-center">
+                <div>
+                    <div id="statTotalArticles" class="text-xl sm:text-2xl font-bold font-heading text-white">0</div>
+                    <div class="text-xs text-slate-300">องค์ความรู้ทั้งหมด</div>
+                </div>
+                <div>
+                    <div id="statTotalViews" class="text-xl sm:text-2xl font-bold font-heading text-primary-300">0</div>
+                    <div class="text-xs text-slate-300">ยอดการเข้าชมรวม</div>
+                </div>
+                <div>
+                    <div id="statTotalLikes" class="text-xl sm:text-2xl font-bold font-heading text-emerald-300">0</div>
+                    <div class="text-xs text-slate-300">โหวตเป็นประโยชน์</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        
+        <!-- 3. Category Filter & Sort Controls -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <!-- ปุ่มเลือกหมวดหมู่ -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar" id="categoryFilters">
+                <!-- ปุ่มจะถูกสร้างด้วย JavaScript -->
+            </div>
+
+            <!-- ตัวเลือกการเรียงลำดับ -->
+            <div class="flex items-center gap-2 self-end md:self-auto shrink-0">
+                <label for="sortSelect" class="text-sm text-slate-500 whitespace-nowrap">เรียงตาม:</label>
+                <select id="sortSelect" onchange="handleSort(this.value)" class="bg-white border border-slate-200 text-slate-700 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer">
+                    <option value="newest">อัปเดตล่าสุด</option>
+                    <option value="popular">ยอดเข้าชมสูงสุด</option>
+                    <option value="likes">เป็นประโยชน์สูงสุด</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- แสดงสถานะผลการค้นหา -->
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <span id="currentCategoryTitle">องค์ความรู้ทั้งหมด</span>
+                <span id="resultCountBadge" class="text-xs font-medium bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0 รายการ</span>
+            </h3>
+        </div>
+
+        <!-- 4. Knowledge Grid / Cards -->
+        <div id="knowledgeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- การ์ดข้อมูลจะถูก Render ที่นี่ผ่าน JS -->
+        </div>
+
+        <!-- Empty State (กรณีค้นหาไม่พบ) -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="search-x" class="w-8 h-8"></i>
+            </div>
+            <h4 class="text-lg font-bold text-slate-800 mb-1">ไม่พบองค์ความรู้ที่ค้นหา</h4>
+            <p class="text-slate-500 text-sm max-w-md mx-auto mb-6">ลองเปลี่ยนคำค้นหาใหม่ หรือเลือกดูจากหมวดหมู่อื่นๆ ในระบบ</p>
+            <button onclick="resetFilters()" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                แสดงองค์ความรู้ทั้งหมด
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <i data-lucide="book-open" class="w-4 h-4 text-primary-600"></i>
+                <span>© 2026 ศูนย์จัดการความรู้ (KM Portal) - พัฒนาเพื่อการเรียนรู้และแบ่งปันภายในองค์กร</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-primary-600 underline transition-colors" title="รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น">
+                    รีเซ็ตข้อมูลตัวอย่าง
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 5. Modal สำหรับอ่านเนื้อหาเต็ม (Read Article Modal) -->
+    <div id="readModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeReadModal()"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+            <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all w-full max-w-3xl border border-slate-100">
+                
+                <!-- Modal Header -->
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 z-10">
+                    <span id="modalCategoryBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-medium bg-blue-100 text-blue-800">
+                        หมวดหมู่
+                    </span>
+                    <button onclick="closeReadModal()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 p-1.5 rounded-xl transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="px-6 py-6 sm:px-8 sm:py-8 max-h-[75vh] overflow-y-auto">
+                    <h2 id="modalTitle" class="text-xl sm:text-2xl font-bold text-slate-900 mb-4 leading-snug">
+                        ชื่อเรื่องบทความ
+                    </h2>
+
+                    <!-- Metadata ผู้เขียน วันที่ ยอดวิว -->
+                    <div class="flex flex-wrap items-center gap-y-2 gap-x-6 text-xs sm:text-sm text-slate-500 pb-6 mb-6 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-xs">
+                                <i data-lucide="user" class="w-4 h-4"></i>
+                            </div>
+                            <span id="modalAuthor" class="font-medium text-slate-700">ชื่อผู้แบ่งปัน / หน่วยงาน</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+                            <span id="modalDate">วันที่อัปเดต</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="eye" class="w-4 h-4 text-slate-400"></i>
+                            <span>เข้าชม <strong id="modalViews" class="text-slate-700">0</strong> ครั้ง</span>
+                        </div>
+                    </div>
+
+                    <!-- กล่องสรุปย่อ (Key Takeaway) -->
+                    <div class="bg-primary-50/70 border-l-4 border-primary-500 p-4 rounded-r-xl mb-6">
+                        <h4 class="text-xs font-heading font-semibold text-primary-800 uppercase tracking-wider mb-1">สรุปสาระสำคัญ (Executive Summary)</h4>
+                        <p id="modalSummary" class="text-sm text-slate-700 leading-relaxed">
+                            ข้อความสรุปย่อ...
+                        </p>
+                    </div>
+
+                    <!-- เนื้อหาฉบับเต็ม -->
+                    <div id="modalContent" class="prose prose-slate max-w-none text-slate-700 text-base leading-relaxed space-y-4 whitespace-pre-line">
+                        เนื้อหาฉบับเต็ม...
+                    </div>
+
+                    <!-- ส่วนเอกสารแนบ (จำลอง) -->
+                    <div class="mt-8 pt-6 border-t border-slate-100">
+                        <h4 class="text-sm font-heading font-semibold text-slate-800 mb-3 flex items-center gap-2">
+                            <i data-lucide="paperclip" class="w-4 h-4 text-slate-400"></i>
+                            เอกสารประกอบและไฟล์แนบ
+                        </h4>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <p id="modalAttachmentName" class="text-sm font-medium text-slate-800 truncate">คู่มือฉบับสมบูรณ์.pdf</p>
+                                    <p class="text-xs text-slate-400">เอกสาร PDF • ขนาด 2.4 MB</p>
+                                </div>
+                            </div>
+                            <button onclick="simulateDownload()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-slate-300 hover:border-primary-500 hover:text-primary-600 text-slate-700 text-xs font-heading font-medium shadow-xs transition-all shrink-0 cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                ดาวน์โหลดเอกสาร
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer (ปุ่มกดถูกใจ & ปิด) -->
+                <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <button id="likeBtn" onclick="toggleLikeCurrentArticle()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border transition-all font-heading text-sm font-medium cursor-pointer">
+                        <i data-lucide="thumbs-up" class="w-4 h-4"></i>
+                        <span>บทความนี้เป็นประโยชน์</span>
+                        <span id="modalLikesCount" class="ml-1 px-2 py-0.5 rounded-full text-xs bg-white/80">0</span>
+                    </button>
+
+                    <button onclick="closeReadModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-heading text-sm font-medium transition-colors cursor-pointer">
+                        ปิดหน้าต่าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Modal สำหรับเพิ่มองค์ความรู้ใหม่ (Add Knowledge Modal) -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="add-modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeAddModal()"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+            <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all w-full max-w-2xl border border-slate-100">
+                
+                <!-- Header -->
+                <div class="bg-primary-600 px-6 py-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                        <h3 class="text-lg font-bold font-heading">แบ่งปันองค์ความรู้ใหม่</h3>
+                    </div>
+                    <button onclick="closeAddModal()" class="text-primary-100 hover:text-white hover:bg-primary-700 p-1.5 rounded-xl transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Form -->
+                <form id="addKnowledgeForm" onsubmit="handleAddKnowledge(event)" class="p-6 sm:p-8 space-y-5 max-h-[80vh] overflow-y-auto">
+                    
+                    <div>
+                        <label for="inputTitle" class="block text-sm font-heading font-medium text-slate-700 mb-1.5">
+                            ชื่อเรื่อง / หัวข้อองค์ความรู้ <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="inputTitle" required placeholder="เช่น แนวทางการใช้งานระบบประชุมออนไลน์อย่างมีประสิทธิภาพ" 
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="inputCategory" class="block text-sm font-heading font-medium text-slate-700 mb-1.5">
+                                หมวดหมู่ <span class="text-red-500">*</span>
+                            </label>
+                            <select id="inputCategory" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm">
+                                <option value="คู่มือปฏิบัติงาน (SOP)">คู่มือปฏิบัติงาน (SOP)</option>
+                                <option value="นวัตกรรมและเทคโนโลยี">นวัตกรรมและเทคโนโลยี</option>
+                                <option value="แนวปฏิบัติที่ดี (Best Practice)">แนวปฏิบัติที่ดี (Best Practice)</option>
+                                <option value="ถาม-ตอบ (FAQ)">ถาม-ตอบ (FAQ)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="inputAuthor" class="block text-sm font-heading font-medium text-slate-700 mb-1.5">
+                                ชื่อผู้แบ่งปัน / หน่วยงาน <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="inputAuthor" required placeholder="เช่น สมชาย ใจดี (ฝ่ายไอที)" 
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="inputSummary" class="block text-sm font-heading font-medium text-slate-700 mb-1.5">
+                            สรุปย่อ (สำหรับแสดงบนการ์ด) <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="inputSummary" rows="2" required placeholder="อธิบายใจความสำคัญสั้นๆ 1-2 บรรทัด..." 
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="inputContent" class="block text-sm font-heading font-medium text-slate-700 mb-1.5">
+                            รายละเอียดเนื้อหาฉบับเต็ม <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="inputContent" rows="5" required placeholder="เขียนอธิบายขั้นตอน วิธีการ หรือรายละเอียดองค์ความรู้ทั้งหมดที่นี่..." 
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"></textarea>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-heading text-sm font-medium transition-colors cursor-pointer">
+                            ยกเลิก
+                        </button>
+                        <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-heading text-sm font-medium shadow-sm transition-colors cursor-pointer">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            บันทึกและเผยแพร่
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification (แทนการใช้ alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ข้อมูลตั้งต้น (Mock Data) สำหรับระบบ KM
+        const DEFAULT_KNOWLEDGE_DATA = [
+            {
+                id: 'km-01',
+                title: 'มาตรฐานขั้นตอนการเบิกจ่ายงบประมาณและพัสดุออนไลน์ (e-Procurement)',
+                category: 'คู่มือปฏิบัติงาน (SOP)',
+                summary: 'คู่มือแนะนำขั้นตอนการยื่นคำขออนุมัติจัดซื้อจัดจ้าง การตรวจสอบเอกสารประกอบ และการติดตามสถานะการเบิกจ่ายผ่านระบบดิจิทัล',
+                content: `1. วัตถุประสงค์\nเพื่อให้บุคลากรทุกหน่วยงานเข้าใจขั้นตอนการขออนุมัติจัดซื้อจัดจ้างและเบิกจ่ายผ่านระบบออนไลน์ได้อย่างถูกต้อง ลดความผิดพลาดของเอกสาร และลดระยะเวลาในการดำเนินการ\n\n2. ขั้นตอนการปฏิบัติงาน\n• ขั้นตอนที่ 1: ผู้ขอเบิกเข้าสู่ระบบ e-Procurement ด้วยรหัสพนักงาน\n• ขั้นตอนที่ 2: กรอกรายละเอียดรายการพัสดุ ราคากลาง และแนบใบเสนอราคาอย่างน้อย 2 ราย\n• ขั้นตอนที่ 3: ส่งเรื่องให้หัวหน้าหน่วยงานอนุมัติผ่านระบบ (ใช้เวลาไม่เกิน 2 วันทำการ)\n• ขั้นตอนที่ 4: ฝ่ายพัสดุตรวจสอบความถูกต้องและออกใบสั่งซื้อ (PO)\n\n3. ข้อควรระวัง\nกรุณาตรวจสอบเลขประจำตัวผู้เสียภาษีของคู่ค้าให้ตรงกับหน้าหนังสือรับรองทุกครั้งก่อนกดส่งอนุมัติ`,
+                author: 'นงนุช รักงาน (ฝ่ายการเงินและพัสดุ)',
+                date: '14 พ.ย. 2026',
+                timestamp: 1763078400000,
+                views: 342,
+                likes: 48,
+                attachment: 'SOP-FIN-2026_คู่มือเบิกจ่ายออนไลน์.pdf'
+            },
+            {
+                id: 'km-02',
+                title: 'การประยุกต์ใช้ AI ช่วยสรุปรายงานการประชุมและร่างหนังสือราชการ',
+                category: 'นวัตกรรมและเทคโนโลยี',
+                summary: 'เทคนิคการเขียนคำสั่ง (Prompt Engineering) เพื่อช่วยให้ผู้ช่วย AI สรุปประเด็นสำคัญจากการประชุมและจัดทำร่างเอกสารได้อย่างรวดเร็วและแม่นยำ',
+                content: `ในยุคดิจิทัล การนำเครื่องมือ Generative AI มาช่วยลดภาระงานเอกสาร (Routine Work) สามารถช่วยประหยัดเวลาทำงานได้ถึง 40%\n\nสูตรการเขียน Prompt 4 องค์ประกอบ:\n1. บทบาท (Role): กำหนดให้ AI สวมบทบาท เช่น "คุณคือเลขานุการมืออาชีพ"\n2. บริบท (Context): ให้ข้อมูลพื้นฐาน เช่น "นี่คือบันทึกเสียงถอดความจากการประชุมประจำเดือน"\n3. คำสั่ง (Task): ระบุสิ่งที่ต้องการให้ทำ เช่น "จงสรุปมติที่ประชุม แยกตามผู้รับผิดชอบ และกำหนดเส้นตาย"\n4. รูปแบบ (Format): กำหนดรูปแบบผลลัพธ์ เช่น "แสดงผลในรูปแบบตาราง Markdown"\n\nข้อควรปฏิบัติสำคัญด้านความปลอดภัยข้อมูล:\nห้ามนำข้อมูลส่วนบุคคล (PDPA) หรือความลับทางการค้าขององค์กรป้อนเข้าสู่ระบบ AI สาธารณะโดยเด็ดขาด`,
+                author: 'ดร.ปิติ เทคโนโลยี (ฝ่ายนวัตกรรมดิจิทัล)',
+                date: '10 พ.ย. 2026',
+                timestamp: 1762732800000,
+                views: 518,
+                likes: 89,
+                attachment: 'AI_Prompt_Playbook_สำหรับบุคลากร.pdf'
+            },
+            {
+                id: 'km-03',
+                title: 'เทคนิคการสื่อสารเชิงบวกและการจัดการข้อร้องเรียนลูกค้าอย่างมืออาชีพ',
+                category: 'แนวปฏิบัติที่ดี (Best Practice)',
+                summary: 'ถอดบทเรียนจากทีมบริการลูกค้าดีเด่น วิธีรับมือกับสถานการณ์ตึงเครียดด้วยหลักการฟังอย่างลึกซึ้ง (Deep Listening) และการเปลี่ยนวิกฤตให้เป็นความประทับใจ',
+                content: `จากการถอดบทเรียน (After Action Review - AAR) ของทีมบริการลูกค้าที่ได้รับคะแนนความพึงพอใจสูงสุด 98% พบว่าหัวใจสำคัญของการจัดการข้อร้องเรียนคือหลักการ "HEART"\n\n• H - Hear (รับฟังอย่างตั้งใจ): ปล่อยให้ผู้รับบริการได้ระบายความรู้สึกจนจบโดยไม่ขัดจังหวะ\n• E - Empathize (เข้าใจและเห็นอกเห็นใจ): แสดงความเข้าใจในความไม่สะดวกที่เกิดขึ้นด้วยน้ำเสียงที่นุ่มนวล\n• A - Apologize (ขออภัยอย่างจริงใจ): กล่าวคำขอโทษในนามขององค์กร แม้ปัญหานั้นอาจไม่ได้เกิดจากตัวเราโดยตรง\n• R - Resolve (แก้ไขปัญหาอย่างรวดเร็ว): เสนอทางออกที่ชัดเจน พร้อมระบุระยะเวลาดำเนินการที่แน่นอน\n• T - Thank (ขอบคุณ): ขอบคุณที่แจ้งปัญหาเข้ามาเพื่อให้องค์กรได้พัฒนาบริการให้ดียิ่งขึ้น`,
+                author: 'วิภาดา บริการเลิศ (ฝ่ายลูกค้าสัมพันธ์)',
+                date: '05 พ.ย. 2026',
+                timestamp: 1762300800000,
+                views: 275,
+                likes: 62,
+                attachment: 'BestPractice_HEART_Service_Model.pdf'
+            },
+            {
+                id: 'km-04',
+                title: 'รวมคำถามที่พบบ่อยเกี่ยวกับสวัสดิการค่ารักษาพยาบาลและวันลาพักผ่อนประจำปี',
+                category: 'ถาม-ตอบ (FAQ)',
+                summary: 'รวบรวมข้อสงสัยยอดฮิตของพนักงาน ทั้งเรื่องสิทธิ์การเบิกค่าทันตกรรม การสะสมวันลาพักผ่อนข้ามปี และขั้นตอนการยื่นเอกสารผ่านแอป HR',
+                content: `Q1: พนักงานใหม่ต้องผ่านทดลองงานก่อนหรือไม่ จึงจะใช้สิทธิ์เบิกค่ารักษาพยาบาลผู้ป่วยนอก (OPD) ได้?\nA: พนักงานสามารถเริ่มใช้สิทธิ์ประกันกลุ่มและเบิกค่ารักษาพยาบาลได้ตั้งแต่วันแรกที่เริ่มปฏิบัติงาน โดยแสดงบัตรประชาชนคู่กับบัตรพนักงานดิจิทัลในแอป HR Connect\n\nQ2: วันลาพักผ่อนประจำปีที่เหลือ สามารถสะสมไปใช้ในปีถัดไปได้กี่วัน?\nA: สามารถสะสมวันลาพักผ่อนที่เหลือไปใช้ในปีถัดไปได้สูงสุดไม่เกิน 10 วันทำการ และต้องใช้ให้หมดภายในไตรมาสที่ 2 (เดือนมิถุนายน) ของปีถัดไป\n\nQ3: กรณีเข้ารับการรักษาในโรงพยาบาลนอกเครือข่าย ต้องสำรองจ่ายและยื่นเบิกภายในกี่วัน?\nA: ต้องยื่นใบเสร็จรับเงินฉบับจริงและใบรับรองแพทย์ผ่านระบบภายใน 30 วันนับจากวันที่เข้ารับการรักษา`,
+                author: 'กมลวรรณ ดูแลคน (ฝ่ายทรัพยากรบุคคล)',
+                date: '01 พ.ย. 2026',
+                timestamp: 1761955200000,
+                views: 640,
+                likes: 94,
+                attachment: 'HR_Welfare_FAQ_2026.pdf'
+            },
+            {
+                id: 'km-05',
+                title: 'แนวทางการรักษาความมั่นคงปลอดภัยไซเบอร์ (Cybersecurity Awareness)',
+                category: 'คู่มือปฏิบัติงาน (SOP)',
+                summary: 'วิธีสังเกตอีเมลหลอกลวง (Phishing) การตั้งรหัสผ่านที่ปลอดภัย และการเปิดใช้งานระบบยืนยันตัวตนสองชั้น (2FA) เพื่อป้องกันข้อมูลรั่วไหล',
+                content: `ภัยคุกคามทางไซเบอร์มักเริ่มต้นจากการหลอกลวงผู้ใช้งาน (Social Engineering) บุคลากรทุกคนจึงเป็นปราการด่านแรกที่สำคัญที่สุด\n\nแนวปฏิบัติที่ต้องทำอย่างเคร่งครัด:\n1. ตรวจสอบชื่อผู้ส่งอีเมล (Sender Domain) ทุกครั้งก่อนคลิกลิงก์หรือดาวน์โหลดไฟล์แนบ\n2. ตั้งรหัสผ่านที่มีความยาวอย่างน้อย 12 ตัวอักษร ประกอบด้วยตัวพิมพ์ใหญ่ พิมพ์เล็ก ตัวเลข และสัญลักษณ์พิเศษ\n3. เปิดใช้งาน Multi-Factor Authentication (MFA/2FA) ในทุกบัญชีขององค์กร\n4. ล็อกหน้าจอคอมพิวเตอร์ทุกครั้ง (กดปุ่ม Win + L หรือ Ctrl + Cmd + Q) เมื่อลุกออกจากโต๊ะทำงาน\n\nหากพบสิ่งผิดปกติ ให้แจ้งทีม IT Security โทร. 9999 ทันที`,
+                author: 'ธนากร ปลอดภัย (ศูนย์ปฏิบัติการความปลอดภัยไซเบอร์)',
+                date: '25 ต.ค. 2026',
+                timestamp: 1761350400000,
+                views: 412,
+                likes: 73,
+                attachment: 'Cybersecurity_Guidelines_2026.pdf'
+            },
+            {
+                id: 'km-06',
+                title: 'การจัดการความรู้หลังจบโครงการด้วยเทคนิค AAR (After Action Review)',
+                category: 'แนวปฏิบัติที่ดี (Best Practice)',
+                summary: 'คู่มือการจัดวงพูดคุยทบทวนหลังจบกิจกรรมหรือโครงการ ภายในเวลา 30 นาที เพื่อค้นหาสิ่งที่ทำได้ดีและสิ่งที่ควรปรับปรุงในครั้งต่อไป',
+                content: `After Action Review (AAR) เป็นเครื่องมือ KM ที่ทรงพลังและทำได้ง่ายที่สุด โดยเน้นการเรียนรู้ร่วมกันอย่างสร้างสรรค์ ไม่ใช่การจับผิด\n\nคำถามหลัก 4 ข้อในการทำ AAR:\n1. สิ่งที่เราคาดหวังว่าจะเกิดขึ้นคืออะไร? (What was supposed to happen?)\n2. สิ่งที่เกิดขึ้นจริงคืออะไร? (What actually happened?)\n3. ทำไมจึงเกิดความแตกต่างระหว่างสิ่งที่คาดหวังกับสิ่งที่เกิดขึ้นจริง? (Why were there differences?)\n4. เราได้เรียนรู้อะไร และจะทำอะไรให้ดีขึ้นในครั้งหน้า? (What worked, what didn't, and how can we improve?)\n\nเคล็ดลับความสำเร็จ: ควรทำ AAR ทันทีหลังจบงานภายใน 1-3 วัน ขณะที่ทุกคนยังจำรายละเอียดเหตุการณ์ได้ชัดเจน`,
+                author: 'ดร.สุรีย์พร นักเรียนรู้ (คณะทำงาน KM องค์กร)',
+                date: '18 ต.ค. 2026',
+                timestamp: 1760745600000,
+                views: 198,
+                likes: 51,
+                attachment: 'AAR_Template_และคู่มือจัดกิจกรรม.pdf'
+            }
+        ];
+
+        // รายชื่อหมวดหมู่ทั้งหมด
+        const CATEGORIES = [
+            'ทั้งหมด',
+            'คู่มือปฏิบัติงาน (SOP)',
+            'นวัตกรรมและเทคโนโลยี',
+            'แนวปฏิบัติที่ดี (Best Practice)',
+            'ถาม-ตอบ (FAQ)'
+        ];
+
+        // State ของแอปพลิเคชัน
+        let knowledgeList = [];
+        let likedArticles = []; // เก็บ ID บทความที่ผู้ใช้คนนี้กดถูกใจแล้ว
+        let selectedCategory = 'ทั้งหมด';
+        let searchQuery = '';
+        let sortBy = 'newest';
+        let activeArticleId = null;
+
+        // ฟังก์ชันเริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDataFromStorage();
+            renderCategoryButtons();
+            renderKnowledgeGrid();
+            updateStats();
+            lucide.createIcons();
+        });
+
+        // โหลดข้อมูลจาก LocalStorage (ถ้าไม่มีให้ใช้ข้อมูลตัวอย่าง)
+        function loadDataFromStorage() {
+            const savedData = localStorage.getItem('km_portal_articles');
+            const savedLikes = localStorage.getItem('km_portal_user_likes');
+            
+            if (savedData) {
+                try {
+                    knowledgeList = JSON.parse(savedData);
+                } catch (e) {
+                    knowledgeList = [...DEFAULT_KNOWLEDGE_DATA];
+                }
+            } else {
+                knowledgeList = [...DEFAULT_KNOWLEDGE_DATA];
+                saveDataToStorage();
+            }
+
+            if (savedLikes) {
+                try {
+                    likedArticles = JSON.parse(savedLikes);
+                } catch (e) {
+                    likedArticles = [];
+                }
+            }
+        }
+
+        // บันทึกข้อมูลลง LocalStorage
+        function saveDataToStorage() {
+            localStorage.setItem('km_portal_articles', JSON.stringify(knowledgeList));
+            localStorage.setItem('km_portal_user_likes', JSON.stringify(likedArticles));
+            updateStats();
+        }
+
+        // รีเซ็ตข้อมูลตัวอย่าง
+        function resetDemoData() {
+            localStorage.removeItem('km_portal_articles');
+            localStorage.removeItem('km_portal_user_likes');
+            likedArticles = [];
+            knowledgeList = [...DEFAULT_KNOWLEDGE_DATA];
+            saveDataToStorage();
+            resetFilters();
+            showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว', 'info');
+        }
+
+        // กำหนดสี Badge ตามหมวดหมู่
+        function getCategoryBadgeStyle(category) {
+            switch (category) {
+                case 'คู่มือปฏิบัติงาน (SOP)':
+                    return 'bg-blue-50 text-blue-700 border-blue-200';
+                case 'นวัตกรรมและเทคโนโลยี':
+                    return 'bg-purple-50 text-purple-700 border-purple-200';
+                case 'แนวปฏิบัติที่ดี (Best Practice)':
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'ถาม-ตอบ (FAQ)':
+                    return 'bg-amber-50 text-amber-700 border-amber-200';
+                default:
+                    return 'bg-slate-100 text-slate-700 border-slate-200';
+            }
+        }
+
+        // สร้างปุ่มเลือกหมวดหมู่
+        function renderCategoryButtons() {
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = CATEGORIES.map(category => {
+                const isActive = selectedCategory === category;
+                const activeClasses = isActive 
+                    ? 'bg-primary-600 text-white shadow-sm shadow-primary-500/20 border-primary-600' 
+                    : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200 hover:border-slate-300';
+                
+                return `
+                    <button 
+                        onclick="selectCategory('${category}')" 
+                        class="px-4 py-2 rounded-xl text-sm font-heading font-medium border whitespace-nowrap transition-all duration-150 cursor-pointer ${activeClasses}"
+                    >
+                        ${category}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // เปลี่ยนหมวดหมู่
+        function selectCategory(category) {
+            selectedCategory = category;
+            document.getElementById('currentCategoryTitle').textContent = 
+                category === 'ทั้งหมด' ? 'องค์ความรู้ทั้งหมด' : `หมวดหมู่: ${category}`;
+            renderCategoryButtons();
+            renderKnowledgeGrid();
+        }
+
+        // ค้นหาแบบ Real-time
+        function handleSearch(value) {
+            searchQuery = value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderKnowledgeGrid();
+        }
+
+        // ล้างคำค้นหา
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        }
+
+        // รีเซ็ตตัวกรองทั้งหมด
+        function resetFilters() {
+            selectedCategory = 'ทั้งหมด';
+            document.getElementById('searchInput').value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            document.getElementById('currentCategoryTitle').textContent = 'องค์ความรู้ทั้งหมด';
+            renderCategoryButtons();
+            renderKnowledgeGrid();
+        }
+
+        // จัดเรียงข้อมูล
+        function handleSort(value) {
+            sortBy = value;
+            renderKnowledgeGrid();
+        }
+
+        // อัปเดตตัวเลขสถิติส่วนบน
+        function updateStats() {
+            const totalArticles = knowledgeList.length;
+            const totalViews = knowledgeList.reduce((sum, item) => sum + item.views, 0);
+            const totalLikes = knowledgeList.reduce((sum, item) => sum + item.likes, 0);
+
+            document.getElementById('statTotalArticles').textContent = totalArticles.toLocaleString();
+            document.getElementById('statTotalViews').textContent = totalViews.toLocaleString();
+            document.getElementById('statTotalLikes').textContent = totalLikes.toLocaleString();
+        }
+
+        // แสดงรายการการ์ดองค์ความรู้
+        function renderKnowledgeGrid() {
+            const grid = document.getElementById('knowledgeGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultCountBadge = document.getElementById('resultCountBadge');
+
+            // 1. กรองตามหมวดหมู่และคำค้นหา
+            let filtered = knowledgeList.filter(item => {
+                const matchCategory = selectedCategory === 'ทั้งหมด' || item.category === selectedCategory;
+                const matchSearch = !searchQuery || 
+                    item.title.toLowerCase().includes(searchQuery) ||
+                    item.summary.toLowerCase().includes(searchQuery) ||
+                    item.content.toLowerCase().includes(searchQuery) ||
+                    item.author.toLowerCase().includes(searchQuery);
+                return matchCategory && matchSearch;
+            });
+
+            // 2. เรียงลำดับ
+            filtered.sort((a, b) => {
+                if (sortBy === 'popular') return b.views - a.views;
+                if (sortBy === 'likes') return b.likes - a.likes;
+                return b.timestamp - a.timestamp; // newest
+            });
+
+            // อัปเดตจำนวนที่พบ
+            resultCountBadge.textContent = `${filtered.length} รายการ`;
+
+            // 3. แสดงผล
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                grid.classList.remove('hidden');
+                
+                grid.innerHTML = filtered.map(item => {
+                    const badgeStyle = getCategoryBadgeStyle(item.category);
+                    const isLiked = likedArticles.includes(item.id);
+
+                    return `
+                        <article onclick="openReadModal('${item.id}')" class="group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:shadow-slate-200/60 hover:border-primary-300 transition-all duration-200 flex flex-col justify-between cursor-pointer relative overflow-hidden">
+                            <!-- แถบสีด้านบนเมื่อ Hover -->
+                            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 to-primary-700 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            
+                            <div>
+                                <!-- หมวดหมู่และยอดถูกใจ -->
+                                <div class="flex items-center justify-between gap-2 mb-3.5">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-heading font-medium border ${badgeStyle}">
+                                        ${item.category}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 text-xs font-medium ${isLiked ? 'text-primary-600' : 'text-slate-400'}">
+                                        <i data-lucide="thumbs-up" class="w-3.5 h-3.5 ${isLiked ? 'fill-primary-600' : ''}"></i>
+                                        ${item.likes}
+                                    </span>
+                                </div>
+
+                                <!-- ชื่อเรื่อง -->
+                                <h3 class="text-lg font-bold text-slate-900 group-hover:text-primary-700 transition-colors mb-2.5 line-clamp-2 leading-snug">
+                                    ${escapeHTML(item.title)}
+                                </h3>
+
+                                <!-- สรุปย่อ -->
+                                <p class="text-slate-600 text-sm leading-relaxed line-clamp-3 mb-5">
+                                    ${escapeHTML(item.summary)}
+                                </p>
+                            </div>
+
+                            <!-- ส่วนท้ายการ์ด -->
+                            <div class="pt-4 border-t border-slate-100">
+                                <div class="flex items-center gap-2 text-xs text-slate-500 mb-3">
+                                    <i data-lucide="user-circle" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                    <span class="truncate">${escapeHTML(item.author)}</span>
+                                </div>
+
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex items-center gap-1">
+                                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                            ${item.date}
+                                        </span>
+                                        <span class="flex items-center gap-1">
+                                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                            ${item.views}
+                                        </span>
+                                    </div>
+
+                                    <span class="inline-flex items-center gap-1 font-heading font-medium text-primary-600 group-hover:translate-x-0.5 transition-transform">
+                                        อ่านเพิ่มเติม
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // Re-render icons ใหม่ทุกครั้งที่สร้าง HTML
+            lucide.createIcons();
+        }
+
+        // เปิด Modal อ่านเนื้อหาเต็ม
+        function openReadModal(id) {
+            const article = knowledgeList.find(item => item.id === id);
+            if (!article) return;
+
+            activeArticleId = id;
+
+            // เพิ่มยอดเข้าชม +1
+            article.views += 1;
+            saveDataToStorage();
+            renderKnowledgeGrid(); // อัปเดตตัวเลขบนการ์ดทันที
+
+            // เติมข้อมูลลงใน Modal
+            const badge = document.getElementById('modalCategoryBadge');
+            badge.textContent = article.category;
+            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-medium border ${getCategoryBadgeStyle(article.category)}`;
+
+            document.getElementById('modalTitle').textContent = article.title;
+            document.getElementById('modalAuthor').textContent = article.author;
+            document.getElementById('modalDate').textContent = `อัปเดตเมื่อ ${article.date}`;
+            document.getElementById('modalViews').textContent = article.views.toLocaleString();
+            document.getElementById('modalSummary').textContent = article.summary;
+            document.getElementById('modalContent').textContent = article.content;
+            document.getElementById('modalAttachmentName').textContent = article.attachment || `${article.title.substring(0, 25)}.pdf`;
+
+            updateLikeButtonUI();
+
+            // แสดง Modal
+            document.getElementById('readModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // ป้องกันหน้าหลังเลื่อน
+            lucide.createIcons();
+        }
+
+        // ปิด Modal อ่านเนื้อหา
+        function closeReadModal() {
+            document.getElementById('readModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeArticleId = null;
+        }
+
+        // อัปเดตสถานะปุ่มกดถูกใจใน Modal
+        function updateLikeButtonUI() {
+            if (!activeArticleId) return;
+            const article = knowledgeList.find(item => item.id === activeArticleId);
+            const isLiked = likedArticles.includes(activeArticleId);
+            const btn = document.getElementById('likeBtn');
+            const countSpan = document.getElementById('modalLikesCount');
+
+            countSpan.textContent = article.likes;
+
+            if (isLiked) {
+                btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-primary-600 bg-primary-50 text-primary-700 transition-all font-heading text-sm font-medium cursor-pointer';
+            } else {
+                btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition-all font-heading text-sm font-medium cursor-pointer';
+            }
+        }
+
+        // กดถูกใจ / ยกเลิกถูกใจบทความ
+        function toggleLikeCurrentArticle() {
+            if (!activeArticleId) return;
+            const article = knowledgeList.find(item => item.id === activeArticleId);
+            if (!article) return;
+
+            const index = likedArticles.indexOf(activeArticleId);
+            if (index === -1) {
+                likedArticles.push(activeArticleId);
+                article.likes += 1;
+                showToast('ขอบคุณสำหรับการโหวต! บันทึกว่าบทความนี้เป็นประโยชน์แล้ว', 'success');
+            } else {
+                likedArticles.splice(index, 1);
+                article.likes = Math.max(0, article.likes - 1);
+            }
+
+            saveDataToStorage();
+            updateLikeButtonUI();
+            renderKnowledgeGrid();
+        }
+
+        // จำลองการดาวน์โหลดไฟล์
+        function simulateDownload() {
+            const fileName = document.getElementById('modalAttachmentName').textContent;
+            showToast(`กำลังดาวน์โหลดไฟล์ "${fileName}"...`, 'info');
+        }
+
+        // เปิด Modal เพิ่มองค์ความรู้
+        function openAddModal() {
+            document.getElementById('addKnowledgeForm').reset();
+            document.getElementById('addModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        // ปิด Modal เพิ่มองค์ความรู้
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // จัดการการบันทึกองค์ความรู้ใหม่
+        function handleAddKnowledge(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('inputTitle').value.trim();
+            const category = document.getElementById('inputCategory').value;
+            const author = document.getElementById('inputAuthor').value.trim();
+            const summary = document.getElementById('inputSummary').value.trim();
+            const content = document.getElementById('inputContent').value.trim();
+
+            if (!title || !author || !summary || !content) return;
+
+            // สร้างวันที่ภาษาไทยปัจจุบัน
+            const now = new Date();
+            const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            const formattedDate = `${now.getDate()} ${thaiMonths[now.getMonth()]} ${now.getFullYear()}`;
+
+            const newArticle = {
+                id: 'km-' + Date.now(),
+                title: title,
+                category: category,
+                summary: summary,
+                content: content,
+                author: author,
+                date: formattedDate,
+                timestamp: now.getTime(),
+                views: 1,
+                likes: 0,
+                attachment: `เอกสารประกอบ_${title.substring(0, 20).replace(/\s+/g, '_')}.pdf`
+            };
+
+            // เพิ่มไว้บนสุดของรายการ
+            knowledgeList.unshift(newArticle);
+            saveDataToStorage();
+
+            // รีเซ็ตการกรองเพื่อให้เห็นบทความที่เพิ่งเพิ่มทันที
+            selectedCategory = 'ทั้งหมด';
+            sortBy = 'newest';
+            document.getElementById('sortSelect').value = 'newest';
+            renderCategoryButtons();
+            renderKnowledgeGrid();
+
+            closeAddModal();
+            showToast('เผยแพร่องค์ความรู้ใหม่เรียบร้อยแล้ว!', 'success');
+        }
+
+        // ระบบแจ้งเตือน Toast (ทดแทน alert)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-emerald-600' : 'bg-slate-800';
+            const iconName = type === 'success' ? 'check-circle-2' : 'info';
+
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-heading transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            // Remove after 3.5 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ป้องกัน XSS เมื่อแสดงข้อความที่ผู้ใช้กรอก
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ปิด Modal เมื่อกดปุ่ม ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeReadModal();
+                closeAddModal();
+            }
+        });
+    </script>
+</body>
+</html>
